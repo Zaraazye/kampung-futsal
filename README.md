@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/Zaraazye/kampung-futsal/rank.svg)](https://make.fun)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/Zaraazye/kampung-futsal/reward.svg)](https://make.fun)
 
-Futsal jalanan 5 lawan 5 di lapangan kampung — menangkan season 3 laga dan angkat piala. Dibuat untuk kompetisi [Make the best soccer game](https://make.fun/competitions/best-soccer-game-20261207-1600) di make.fun.
+Futsal jalanan 5 lawan 5 di lapangan kampung — menangkan season 3 laga dan angkat piala. Dibuat untuk kompetisi [Make the best soccer game](https://make.fun/competitions/best-soccer-game-20261207-1600) di make.fun. Lihat bounty-nya di [make.fun/bounty/best-soccer-game-20261207-1600](https://make.fun/bounty/best-soccer-game-20261207-1600).
 
 ## Cara main
 
@@ -23,6 +23,7 @@ Buka `game/index.html` di browser desktop (atau jalankan `node serve.ts` lalu bu
 - Mode Season: 3 laga (vs RW 05, Gang Mawar, FC Lapangan), klasemen, poin, piala juara
 - 3 difficulty: Santai, Pro, Legenda (tekan 1 / 2 / 3 di layar judul)
 - Passing, pressing AI, stamina, charged shot, kiper loncat, throw-in, sepak pojok, tendangan gawang
+- Nama pemain (Budi, Agus, Bambang, ...) — komentator menyebut pencetak gol; klasemen season tampil di layar juara
 - Crowd + komentator ticker, statistik full-time, grade S / A / B / C
 - Game ori — lapangan, nama tim dan komentator dibuat sendiri, bukan klon game komersial
 

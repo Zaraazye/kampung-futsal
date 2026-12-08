@@ -7,9 +7,10 @@ export const MATCH_SECONDS = 150; // 2:30 per laga
 export const SEASON_MATCHES = 3;
 export const BEST_KEY = 'kampung-futsal-best';
 
-// Lapangan (koordinat canvas). HUD di atas (y 0..64), ticker di bawah (y 696..720).
+// Lapangan (koordinat canvas). HUD di atas (y 0..64), papan iklan di
+// y 70..88, ticker di bawah (y 696..720).
 export const FIELD = {
-  x: 48, y: 76, width: 1184, height: 612,
+  x: 48, y: 92, width: 1184, height: 580,
   goalDepth: 26, goalHalf: 78, // mulut gawang setengah tinggi
   lineWidth: 3,
 };
@@ -21,6 +22,9 @@ export const AWAY = { name: 'RW 05', short: 'RW5', color: '#2b6fe3', dark: '#173
 
 // Peran: 1 kiper + 4 pemain lapangan per tim (5v5).
 export const ROLES = ['GK', 'DF', 'DF', 'MF', 'FW'];
+// Nama pemain (ditampilkan di atas pemain + di ticker komentar).
+export const HOME_NAMES = ['Budi', 'Agus', 'Slamet', 'Joko', 'Bambang'];
+export const AWAY_NAMES_PLAYERS = ['Rian', 'Dedi', 'Fajar', 'Eko', 'Gilang'];
 // Formasi kandang (posisi relatif di lapangan, 0..1 dari kiri/atas lapangan).
 export const HOME_SPOTS = [
   [0.06, 0.5], [0.3, 0.22], [0.3, 0.78], [0.55, 0.5], [0.78, 0.5],

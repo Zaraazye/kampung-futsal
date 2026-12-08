@@ -3,8 +3,8 @@
 // sebagai bit flag, supaya pemanggil bisa bereaksi tanpa world tahu soal
 // layar atau suara. Semua keacakan berasal dari RNG ber-seed yang disuntik.
 import {
-  AWAY, AWAY_NAMES, AWAY_SPOTS, BALL, DIFFICULTIES, FIELD, HOME,
-  HOME_SPOTS, MATCH_SECONDS, PLAYER, ROLES, SEASON_MATCHES,
+  AWAY, AWAY_NAMES, AWAY_NAMES_PLAYERS, AWAY_SPOTS, BALL, DIFFICULTIES, FIELD, HOME,
+  HOME_NAMES, HOME_SPOTS, MATCH_SECONDS, PLAYER, ROLES, SEASON_MATCHES,
 } from './config.js';
 
 export const EVENT_GOAL_HOME = 1;
@@ -18,8 +18,10 @@ function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 function dist(ax, ay, bx, by) { const dx = ax - bx, dy = ay - by; return Math.sqrt(dx * dx + dy * dy); }
 
 function makePlayer(team, role, spot, index) {
+  const names = team === 'home' ? HOME_NAMES : AWAY_NAMES_PLAYERS;
   return {
     team, role, index,
+    name: names[index] || `Pemain ${index + 1}`,
     x: 0, y: 0, vx: 0, vy: 0,
     homeX: spot[0], homeY: spot[1],
     stamina: PLAYER.staminaMax,
@@ -126,8 +128,9 @@ export function createWorld(random) {
   }
 
   function goalScored(team) {
-    if (team === 'home') { state.homeScore += 1; state.goalText = 'GOOOL! Kampung FC!'; }
-    else { state.awayScore += 1; state.goalText = `Gol ${awayName()}...`; }
+    const scorer = state.ball.lastTouch;
+    if (team === 'home') { state.homeScore += 1; state.goalText = `GOOOL! ${scorer ? scorer.name : 'Kampung FC'}!`; }
+    else { state.awayScore += 1; state.goalText = `Gol ${scorer ? scorer.name : awayName()}...`; }
     state.goalBanner = 2.2;
     pushTicker(state.goalText);
     placeForKickoff(team === 'home' ? 'away' : 'home');

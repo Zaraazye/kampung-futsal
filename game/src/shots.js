@@ -2,7 +2,7 @@
 // deterministik (seed tetap), supaya screenshot adalah render nyata dari
 // kode game sendiri di momen tersibuk — bukan lapangan kosong.
 import { FIELD, MATCH_SECONDS } from './config.js';
-import { SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
+import { SCREEN_OVER, SCREEN_PLAY, SCREEN_SEASON, SCREEN_TITLE } from './render.js';
 
 function placeCluster(world, spots) {
   // spots: daftar [team, index, xRel, yRel] posisi relatif lapangan 0..1.
@@ -38,7 +38,7 @@ export function stageShot(name, world) {
     s.ball.owner = fw; s.ball.lastTouch = fw;
     s.ball.x = fw.x + 18; s.ball.y = fw.y;
     s.controlled = 4;
-    s.ticker = ['Menit 67: Kampung FC menekan! Budi siap menembak dari kotak penalti!'];
+    s.ticker = ['Menit 67: Kampung FC menekan! Bambang siap menembak dari kotak penalti!'];
     return { screen: SCREEN_PLAY, best: 0 };
   }
   if (name === 'goal') {
@@ -59,6 +59,19 @@ export function stageShot(name, world) {
     s.ball.vx = 0; s.ball.vy = 0;
     s.ticker = ['GOOOL! Kampung FC! Tendangan Budi tak terbendung!'];
     return { screen: SCREEN_PLAY, best: 0 };
+  }
+  if (name === 'season') {
+    // Klasemen season: 3 laga menang semua, 9 poin, juara kampung, grade S.
+    world.resetSeason(world.state.difficulty);
+    s.match = 3; s.points = 9; s.gf = 7; s.ga = 2;
+    s.seasonTable = [
+      { name: 'RW 05', points: 3, gf: 2, ga: 1 },
+      { name: 'Gang Mawar', points: 3, gf: 3, ga: 1 },
+      { name: 'FC Lapangan', points: 3, gf: 2, ga: 0 },
+    ];
+    s.grade = 'S';
+    s.homeScore = 2; s.awayScore = 0;
+    return { screen: SCREEN_SEASON, best: 9 };
   }
   // 'end': full-time, skor 2-1, statistik terisi, grade A.
   world.resetSeason(world.state.difficulty);

@@ -23,47 +23,67 @@ export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
 
   function drawCrowd(y, height, seed) {
-    for (let x = 16; x < CANVAS.width - 16; x += 14) {
-      for (let row = 0; row < 2; row += 1) {
+    for (let x = 16; x < CANVAS.width - 16; x += 11) {
+      for (let row = 0; row < 3; row += 1) {
         const n = (x * 31 + row * 17 + seed) % CROWD_COLORS.length;
         ctx.fillStyle = CROWD_COLORS[n];
         const bounce = ((x + row * 7 + seed) % 5 === 0) ? 2 : 0;
         ctx.beginPath();
-        ctx.arc(x, y + 8 + row * (height / 2) - bounce, 4.5, 0, Math.PI * 2);
+        ctx.arc(x, y + 6 + row * (height / 3) - bounce, 4.5, 0, Math.PI * 2);
         ctx.fill();
       }
     }
   }
 
   function drawBackdrop(banner) {
-    // Langit siang + tribun + rumah kampung di kiri/kanan lapangan.
+    // Langit siang + tribun + rumah kampung di sudut atas + papan iklan.
     ctx.fillStyle = '#9fd4e8';
     ctx.fillRect(0, 0, CANVAS.width, CANVAS.height);
+    // Awan.
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    for (const [cx, cy, s] of [[220, 26, 1], [520, 18, 0.7], [820, 30, 0.85], [1080, 20, 0.6]]) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 34 * s, 12 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + 22 * s, cy + 3, 24 * s, 10 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = '#f7e8b0';
     ctx.beginPath(); ctx.arc(1140, 52, 30, 0, Math.PI * 2); ctx.fill();
-    // Tribun atas (penonton).
+    // Tribun atas (penonton) — 3 baris, lebih ramai.
     ctx.fillStyle = '#5d6b7a';
     ctx.fillRect(0, 0, CANVAS.width, 40);
     drawCrowd(4, 30, banner ? 3 : 1);
-    // Rumah kampung kiri/kanan.
-    for (const hx of [4, CANVAS.width - 44]) {
-      ctx.fillStyle = '#d98a4b';
-      ctx.fillRect(hx, 300, 40, 180);
-      ctx.fillStyle = '#a34d2d';
-      ctx.beginPath();
-      ctx.moveTo(hx - 4, 300); ctx.lineTo(hx + 20, 268); ctx.lineTo(hx + 44, 300); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fff8d6';
-      ctx.fillRect(hx + 12, 340, 16, 20);
-    }
-    // Bendera umbul-umbul di atas lapangan.
-    for (let x = 60; x < CANVAS.width - 60; x += 46) {
-      ctx.fillStyle = ['#e23b3b', '#f2c230', '#2b6fe3', '#ffffff'][(x / 46 | 0) % 4];
-      ctx.beginPath();
-      ctx.moveTo(x, 64); ctx.lineTo(x + 20, 64); ctx.lineTo(x + 10, 82); ctx.closePath(); ctx.fill();
-    }
-    // Beton sekeliling lapangan.
+    // Beton sekeliling lapangan (digambar dulu, rumah + papan di atasnya).
     ctx.fillStyle = CONCRETE;
     ctx.fillRect(0, 64, CANVAS.width, CANVAS.height - 64);
+    // Rumah kampung di sudut atas (tidak menutupi gawang).
+    for (const hx of [4, CANVAS.width - 44]) {
+      ctx.fillStyle = '#d98a4b';
+      ctx.fillRect(hx, 96, 40, 60);
+      ctx.fillStyle = '#a34d2d';
+      ctx.beginPath();
+      ctx.moveTo(hx - 4, 96); ctx.lineTo(hx + 20, 72); ctx.lineTo(hx + 44, 96); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff8d6';
+      ctx.fillRect(hx + 12, 116, 16, 20);
+    }
+    // Papan iklan di pinggir lapangan (atas + bawah).
+    const boards = [
+      ['KAMPUNG FUTSAL', '#e23b3b'], ['FUTSAL SEASON 2026', '#2b6fe3'],
+      ['KAMPUNG FC', '#1d7a33'], ['GELORA KAMPUNG', '#f2c230'],
+    ];
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    boards.forEach(([text, color], i) => {
+      const bx = 120 + i * 290;
+      ctx.fillStyle = color;
+      ctx.fillRect(bx, 70, 250, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(text, bx + 125, 79);
+      ctx.fillStyle = color;
+      ctx.fillRect(bx, 676, 250, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(text, bx + 125, 685);
+    });
   }
 
   function drawPitch() {
@@ -91,7 +111,7 @@ export function createRenderer(canvas) {
       ctx.fillStyle = '#ffffff';
       ctx.beginPath(); ctx.arc(px, f.y + f.height / 2, 4, 0, Math.PI * 2); ctx.fill();
     }
-    // Gawang: tiang + jaring.
+    // Gawang: tiang + jaring (garis vertikal + horizontal).
     for (const left of [true, false]) {
       const gx = left ? f.x - FIELD.goalDepth : f.x + f.width;
       const gy = f.y + f.height / 2 - FIELD.goalHalf;
@@ -105,8 +125,21 @@ export function createRenderer(canvas) {
         ctx.lineTo(Math.min(gx, gx + FIELD.goalDepth) + (i * FIELD.goalDepth) / 4, gy + FIELD.goalHalf * 2);
         ctx.stroke();
       }
+      for (let j = 1; j < 5; j += 1) {
+        ctx.beginPath();
+        ctx.moveTo(Math.min(gx, gx + FIELD.goalDepth), gy + (j * FIELD.goalHalf * 2) / 5);
+        ctx.lineTo(Math.min(gx, gx + FIELD.goalDepth) + FIELD.goalDepth, gy + (j * FIELD.goalHalf * 2) / 5);
+        ctx.stroke();
+      }
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(left ? f.x - 4 : f.x + f.width, gy - 4, 4, FIELD.goalHalf * 2 + 8);
+    }
+    // Tambalan rumput yang aus (tekstur lapangan).
+    ctx.fillStyle = 'rgba(120,90,40,0.10)';
+    for (const [px, py, pr] of [[0.2, 0.3, 46], [0.55, 0.7, 60], [0.8, 0.25, 40], [0.35, 0.55, 34]]) {
+      ctx.beginPath();
+      ctx.ellipse(f.x + px * f.width, f.y + py * f.height, pr, pr * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
@@ -114,6 +147,14 @@ export function createRenderer(canvas) {
     const kit = p.team === 'home' ? HOME : AWAY;
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath(); ctx.ellipse(p.x, p.y + PLAYER.radius - 2, PLAYER.radius, 5, 0, 0, Math.PI * 2); ctx.fill();
+    // Nama pemain di atas kepala (dengan outline gelap supaya terbaca).
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+    ctx.strokeText(p.name, p.x, p.y - PLAYER.radius - 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(p.name, p.x, p.y - PLAYER.radius - 14);
     // Kiper yang loncat digambar miring (gambar di titik 0,0 setelah translate).
     const px = p.x, py = p.y;
     if (p.dive > 0) {
@@ -122,6 +163,9 @@ export function createRenderer(canvas) {
       ctx.rotate(p.team === 'home' ? 0.5 : -0.5);
       ctx.fillStyle = kit.color;
       ctx.beginPath(); ctx.arc(0, 0, PLAYER.radius, 0, Math.PI * 2); ctx.fill();
+      // Garis kit (stripe putih di dada).
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillRect(-PLAYER.radius, -3, PLAYER.radius * 2, 5);
       ctx.strokeStyle = kit.dark;
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(0, 0, PLAYER.radius, 0, Math.PI * 2); ctx.stroke();
@@ -133,6 +177,9 @@ export function createRenderer(canvas) {
     } else {
       ctx.fillStyle = kit.color;
       ctx.beginPath(); ctx.arc(px, py, PLAYER.radius, 0, Math.PI * 2); ctx.fill();
+      // Garis kit (stripe putih di dada).
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillRect(px - PLAYER.radius, py - 3, PLAYER.radius * 2, 5);
       ctx.strokeStyle = kit.dark;
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(px, py, PLAYER.radius, 0, Math.PI * 2); ctx.stroke();
@@ -145,12 +192,12 @@ export function createRenderer(canvas) {
       ctx.strokeStyle = '#ffe14d';
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(p.x, p.y, PLAYER.radius + 5, 0, Math.PI * 2); ctx.stroke();
-      // Bar stamina di atas pemain.
+      // Bar stamina di atas nama pemain.
       const w = 34;
       ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(p.x - w / 2, p.y - PLAYER.radius - 12, w, 5);
+      ctx.fillRect(p.x - w / 2, p.y - PLAYER.radius - 28, w, 5);
       ctx.fillStyle = p.stamina > 30 ? '#7be382' : '#ff5d5d';
-      ctx.fillRect(p.x - w / 2, p.y - PLAYER.radius - 12, (w * p.stamina) / 100, 5);
+      ctx.fillRect(p.x - w / 2, p.y - PLAYER.radius - 28, (w * p.stamina) / 100, 5);
     }
     if (p.flash > 0) {
       ctx.fillStyle = 'rgba(255,225,77,0.5)';
@@ -178,11 +225,18 @@ export function createRenderer(canvas) {
   function drawHud(state, screen, charge) {
     ctx.fillStyle = 'rgba(10,20,12,0.92)';
     ctx.fillRect(0, 40, CANVAS.width, 26);
-    ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     const diff = DIFFICULTIES[state.difficulty];
-    ctx.fillText(`Kampung FC  ${state.homeScore} — ${state.awayScore}  ${state.match === 1 ? 'RW 05' : state.match === 2 ? 'Gang Mawar' : 'FC Lapangan'}`, 16, 53);
+    const scoreText = `Kampung FC  ${state.homeScore} — ${state.awayScore}  ${state.match === 1 ? 'RW 05' : state.match === 2 ? 'Gang Mawar' : 'FC Lapangan'}`;
+    // Chip warna tim di samping nama.
+    ctx.fillStyle = HOME.color;
+    ctx.fillRect(16, 47, 12, 12);
+    const awayX = 34 + ctx.measureText(`Kampung FC  ${state.homeScore} — ${state.awayScore}  `).width - 16;
+    ctx.fillStyle = AWAY.color;
+    ctx.fillRect(awayX, 47, 12, 12);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(scoreText, 34, 53);
     ctx.textAlign = 'center';
     ctx.fillText(`⏱ ${fmtClock(state.clock)} / 02:30`, CANVAS.width / 2, 53);
     ctx.textAlign = 'right';
@@ -254,6 +308,7 @@ export function createRenderer(canvas) {
       '✓  3 Difficulty: Santai • Pro • Legenda  (tekan 1 / 2 / 3)',
       '✓  Passing, pressing, stamina, charged shot, kiper loncat',
       '✓  Throw-in, sepak pojok, tendangan gawang, crowd + komentator',
+      '✓  Nama pemain (Budi, Agus, Bambang...) — komentator menyebut pencetak gol',
       '✓  Statistik full-time + grade S / A / B / C',
       '✓  Kontrol: WASD/panah gerak • Shift sprint • X pass • Spasi tembak • klik mouse pass',
     ];
